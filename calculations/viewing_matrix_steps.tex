@@ -1,0 +1,256 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{graphicx}
+\geometry{margin=1in}
+
+\title{A1 --- Viewing Transformation Matrix}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Given}
+\begin{align*}
+E &= (4, 3, 2) \quad \text{(Eye/Camera position)} \\
+L &= (1, 1, 1) \quad \text{(Look-at point)} \\
+U &= (0, 1, 0) \quad \text{(Up vector)}
+\end{align*}
+
+\section*{Step 1: Compute $\mathbf{l} = \text{normalize}(L - E)$}
+
+First, compute the direction vector from $E$ to $L$:
+\begin{align*}
+L - E &= (1 - 4, 1 - 3, 1 - 2) \\
+&= (-3, -2, -1)
+\end{align*}
+
+Compute the magnitude:
+\begin{align*}
+\|L - E\| &= \sqrt{(-3)^2 + (-2)^2 + (-1)^2} \\
+&= \sqrt{9 + 4 + 1} \\
+&= \sqrt{14} \\
+&\approx 3.74166
+\end{align*}
+
+Normalize to get $\mathbf{l}$:
+\begin{align*}
+\mathbf{l} &= \frac{L - E}{\|L - E\|} \\
+&= \frac{1}{\sqrt{14}}(-3, -2, -1) \\
+&= \left(\frac{-3}{\sqrt{14}}, \frac{-2}{\sqrt{14}}, \frac{-1}{\sqrt{14}}\right) \\
+&\approx (-0.80178, -0.53452, -0.26726)
+\end{align*}
+
+\section*{Step 2: Compute $\mathbf{r} = \text{normalize}(\mathbf{l} \times U)$}
+
+Compute the cross product $\mathbf{l} \times U$:
+\begin{align*}
+\mathbf{l} \times U &= \begin{vmatrix}
+\mathbf{i} & \mathbf{j} & \mathbf{k} \\
+-\frac{3}{\sqrt{14}} & -\frac{2}{\sqrt{14}} & -\frac{1}{\sqrt{14}} \\
+0 & 1 & 0
+\end{vmatrix} \\
+&= \mathbf{i}\left(-\frac{2}{\sqrt{14}} \cdot 0 - (-\frac{1}{\sqrt{14}}) \cdot 1\right) - \mathbf{j}\left(-\frac{3}{\sqrt{14}} \cdot 0 - (-\frac{1}{\sqrt{14}}) \cdot 0\right) \\
+&\quad + \mathbf{k}\left(-\frac{3}{\sqrt{14}} \cdot 1 - (-\frac{2}{\sqrt{14}}) \cdot 0\right) \\
+&= \mathbf{i}\left(\frac{1}{\sqrt{14}}\right) + \mathbf{j}(0) + \mathbf{k}\left(-\frac{3}{\sqrt{14}}\right) \\
+&= \left(\frac{1}{\sqrt{14}}, 0, -\frac{3}{\sqrt{14}}\right)
+\end{align*}
+
+Compute the magnitude:
+\begin{align*}
+\|\mathbf{l} \times U\| &= \sqrt{\left(\frac{1}{\sqrt{14}}\right)^2 + 0^2 + \left(-\frac{3}{\sqrt{14}}\right)^2} \\
+&= \sqrt{\frac{1}{14} + 0 + \frac{9}{14}} \\
+&= \sqrt{\frac{10}{14}} \\
+&= \sqrt{\frac{5}{7}} \\
+&\approx 0.84515
+\end{align*}
+
+Normalize to get $\mathbf{r}$:
+\begin{align*}
+\mathbf{r} &= \frac{\mathbf{l} \times U}{\|\mathbf{l} \times U\|} \\
+&= \frac{1}{\sqrt{10/14}}\left(\frac{1}{\sqrt{14}}, 0, -\frac{3}{\sqrt{14}}\right) \\
+&= \frac{\sqrt{14}}{\sqrt{10}}\left(\frac{1}{\sqrt{14}}, 0, -\frac{3}{\sqrt{14}}\right) \\
+&= \left(\frac{1}{\sqrt{10}}, 0, -\frac{3}{\sqrt{10}}\right) \\
+&\approx (0.31623, 0, -0.94868)
+\end{align*}
+
+\section*{Step 3: Compute $\mathbf{u} = \mathbf{r} \times \mathbf{l}$}
+
+Compute the cross product $\mathbf{r} \times \mathbf{l}$:
+\begin{align*}
+\mathbf{r} \times \mathbf{l} &= \begin{vmatrix}
+\mathbf{i} & \mathbf{j} & \mathbf{k} \\
+\frac{1}{\sqrt{10}} & 0 & -\frac{3}{\sqrt{10}} \\
+-\frac{3}{\sqrt{14}} & -\frac{2}{\sqrt{14}} & -\frac{1}{\sqrt{14}}
+\end{vmatrix} \\
+&= \mathbf{i}\left(0 \cdot (-\frac{1}{\sqrt{14}}) - (-\frac{3}{\sqrt{10}}) \cdot (-\frac{2}{\sqrt{14}})\right) \\
+&\quad - \mathbf{j}\left(\frac{1}{\sqrt{10}} \cdot (-\frac{1}{\sqrt{14}}) - (-\frac{3}{\sqrt{10}}) \cdot (-\frac{3}{\sqrt{14}})\right) \\
+&\quad + \mathbf{k}\left(\frac{1}{\sqrt{10}} \cdot (-\frac{2}{\sqrt{14}}) - 0 \cdot (-\frac{3}{\sqrt{14}})\right) \\
+&= \mathbf{i}\left(0 - \frac{6}{\sqrt{140}}\right) - \mathbf{j}\left(-\frac{1}{\sqrt{140}} - \frac{9}{\sqrt{140}}\right) + \mathbf{k}\left(-\frac{2}{\sqrt{140}}\right) \\
+&= \mathbf{i}\left(-\frac{6}{\sqrt{140}}\right) - \mathbf{j}\left(-\frac{10}{\sqrt{140}}\right) + \mathbf{k}\left(-\frac{2}{\sqrt{140}}\right) \\
+&= \left(-\frac{6}{\sqrt{140}}, \frac{10}{\sqrt{140}}, -\frac{2}{\sqrt{140}}\right) \\
+&= \left(-\frac{6}{2\sqrt{35}}, \frac{10}{2\sqrt{35}}, -\frac{2}{2\sqrt{35}}\right) \\
+&= \left(-\frac{3}{\sqrt{35}}, \frac{5}{\sqrt{35}}, -\frac{1}{\sqrt{35}}\right) \\
+&\approx (-0.50709, 0.84515, -0.16903)
+\end{align*}
+
+\section*{Step 4: Build $R$ and $T$, then compute $V = R \times T$}
+
+The rotation matrix $R$ is formed by the basis vectors:
+\begin{align*}
+R = \begin{bmatrix}
+r_x & r_y & r_z & 0 \\
+u_x & u_y & u_z & 0 \\
+-l_x & -l_y & -l_z & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix} = \begin{bmatrix}
+\frac{1}{\sqrt{10}} & 0 & -\frac{3}{\sqrt{10}} & 0 \\[0.5em]
+-\frac{3}{\sqrt{35}} & \frac{5}{\sqrt{35}} & -\frac{1}{\sqrt{35}} & 0 \\[0.5em]
+\frac{3}{\sqrt{14}} & \frac{2}{\sqrt{14}} & \frac{1}{\sqrt{14}} & 0 \\[0.5em]
+0 & 0 & 0 & 1
+\end{bmatrix}
+\end{align*}
+
+\begin{align*}
+R \approx \begin{bmatrix}
+0.31623 & 0 & -0.94868 & 0 \\
+-0.50709 & 0.84515 & -0.16903 & 0 \\
+0.80178 & 0.53452 & 0.26726 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\end{align*}
+
+The translation matrix $T$ moves the eye to the origin:
+\begin{align*}
+T = \begin{bmatrix}
+1 & 0 & 0 & -E_x \\
+0 & 1 & 0 & -E_y \\
+0 & 0 & 1 & -E_z \\
+0 & 0 & 0 & 1
+\end{bmatrix} = \begin{bmatrix}
+1 & 0 & 0 & -4 \\
+0 & 1 & 0 & -3 \\
+0 & 0 & 1 & -2 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\end{align*}
+
+Compute $V = R \times T$:
+\begin{align*}
+V &= \begin{bmatrix}
+\frac{1}{\sqrt{10}} & 0 & -\frac{3}{\sqrt{10}} & 0 \\[0.5em]
+-\frac{3}{\sqrt{35}} & \frac{5}{\sqrt{35}} & -\frac{1}{\sqrt{35}} & 0 \\[0.5em]
+\frac{3}{\sqrt{14}} & \frac{2}{\sqrt{14}} & \frac{1}{\sqrt{14}} & 0 \\[0.5em]
+0 & 0 & 0 & 1
+\end{bmatrix} \times \begin{bmatrix}
+1 & 0 & 0 & -4 \\
+0 & 1 & 0 & -3 \\
+0 & 0 & 1 & -2 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\end{align*}
+
+Computing each element of the last column:
+\begin{align*}
+V_{0,3} &= \frac{1}{\sqrt{10}}(-4) + 0(-3) + (-\frac{3}{\sqrt{10}})(-2) = \frac{-4 + 6}{\sqrt{10}} = \frac{2}{\sqrt{10}} \approx 0.63246 \\
+V_{1,3} &= -\frac{3}{\sqrt{35}}(-4) + \frac{5}{\sqrt{35}}(-3) + (-\frac{1}{\sqrt{35}})(-2) = \frac{12 - 15 + 2}{\sqrt{35}} = \frac{-1}{\sqrt{35}} \approx -0.16903 \\
+V_{2,3} &= \frac{3}{\sqrt{14}}(-4) + \frac{2}{\sqrt{14}}(-3) + \frac{1}{\sqrt{14}}(-2) = \frac{-12 - 6 - 2}{\sqrt{14}} = \frac{-20}{\sqrt{14}} \approx -5.34522 \\
+V_{3,3} &= 1
+\end{align*}
+
+Final viewing matrix:
+\begin{align*}
+V = \begin{bmatrix}
+\frac{1}{\sqrt{10}} & 0 & -\frac{3}{\sqrt{10}} & \frac{2}{\sqrt{10}} \\[0.5em]
+-\frac{3}{\sqrt{35}} & \frac{5}{\sqrt{35}} & -\frac{1}{\sqrt{35}} & -\frac{1}{\sqrt{35}} \\[0.5em]
+\frac{3}{\sqrt{14}} & \frac{2}{\sqrt{14}} & \frac{1}{\sqrt{14}} & -\frac{20}{\sqrt{14}} \\[0.5em]
+0 & 0 & 0 & 1
+\end{bmatrix}
+\end{align*}
+
+\begin{align*}
+V \approx \begin{bmatrix}
+0.31623 & 0 & -0.94868 & 0.63246 \\
+-0.50709 & 0.84515 & -0.16903 & -0.16903 \\
+0.80178 & 0.53452 & 0.26726 & -5.34522 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\end{align*}
+
+\section*{Step 5: Transform Points to Camera Space}
+
+To transform a point $P = (x, y, z)$ to camera space, we compute $P' = V \times P_h$, where $P_h = (x, y, z, 1)^T$.
+
+\subsection*{Point $P_1 = (0, 0, 0)$}
+\begin{align*}
+P_1' &= V \times \begin{bmatrix} 0 \\ 0 \\ 0 \\ 1 \end{bmatrix} = \begin{bmatrix}
+\frac{2}{\sqrt{10}} \\[0.5em]
+-\frac{1}{\sqrt{35}} \\[0.5em]
+-\frac{20}{\sqrt{14}} \\[0.5em]
+1
+\end{bmatrix} \approx \begin{bmatrix}
+0.63246 \\
+-0.16903 \\
+-5.34522 \\
+1
+\end{bmatrix}
+\end{align*}
+
+In 3D coordinates: $P_1' \approx (0.63246, -0.16903, -5.34522)$
+
+\subsection*{Point $P_2 = (2, 2, 2)$}
+\begin{align*}
+P_2' &= V \times \begin{bmatrix} 2 \\ 2 \\ 2 \\ 1 \end{bmatrix}
+\end{align*}
+
+Computing each component:
+\begin{align*}
+x' &= \frac{1}{\sqrt{10}}(2) + 0(2) + (-\frac{3}{\sqrt{10}})(2) + \frac{2}{\sqrt{10}} = \frac{2 - 6 + 2}{\sqrt{10}} = \frac{-2}{\sqrt{10}} \approx -0.63246 \\
+y' &= -\frac{3}{\sqrt{35}}(2) + \frac{5}{\sqrt{35}}(2) + (-\frac{1}{\sqrt{35}})(2) + (-\frac{1}{\sqrt{35}}) = \frac{-6 + 10 - 2 - 1}{\sqrt{35}} = \frac{1}{\sqrt{35}} \approx 0.16903 \\
+z' &= \frac{3}{\sqrt{14}}(2) + \frac{2}{\sqrt{14}}(2) + \frac{1}{\sqrt{14}}(2) + (-\frac{20}{\sqrt{14}}) = \frac{6 + 4 + 2 - 20}{\sqrt{14}} = \frac{-8}{\sqrt{14}} \approx -2.13809 \\
+w' &= 1
+\end{align*}
+
+In 3D coordinates: $P_2' \approx (-0.63246, 0.16903, -2.13809)$
+
+\subsection*{Point $P_3 = (4, 1, 0)$}
+\begin{align*}
+P_3' &= V \times \begin{bmatrix} 4 \\ 1 \\ 0 \\ 1 \end{bmatrix}
+\end{align*}
+
+Computing each component:
+\begin{align*}
+x' &= \frac{1}{\sqrt{10}}(4) + 0(1) + (-\frac{3}{\sqrt{10}})(0) + \frac{2}{\sqrt{10}} = \frac{4 + 0 + 2}{\sqrt{10}} = \frac{6}{\sqrt{10}} \approx 1.89737 \\
+y' &= -\frac{3}{\sqrt{35}}(4) + \frac{5}{\sqrt{35}}(1) + (-\frac{1}{\sqrt{35}})(0) + (-\frac{1}{\sqrt{35}}) = \frac{-12 + 5 - 1}{\sqrt{35}} = \frac{-8}{\sqrt{35}} \approx -1.35227 \\
+z' &= \frac{3}{\sqrt{14}}(4) + \frac{2}{\sqrt{14}}(1) + \frac{1}{\sqrt{14}}(0) + (-\frac{20}{\sqrt{14}}) = \frac{12 + 2 - 20}{\sqrt{14}} = \frac{-6}{\sqrt{14}} \approx -1.60357 \\
+w' &= 1
+\end{align*}
+
+In 3D coordinates: $P_3' \approx (1.89737, -1.35227, -1.60357)$
+
+\section*{Summary of Results}
+
+\textbf{Viewing Matrix:}
+\begin{align*}
+V \approx \begin{bmatrix}
+0.31623 & 0 & -0.94868 & 0.63246 \\
+-0.50709 & 0.84515 & -0.16903 & -0.16903 \\
+0.80178 & 0.53452 & 0.26726 & -5.34522 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\end{align*}
+
+\textbf{Transformed Points:}
+\begin{itemize}
+\item $P_1' = (0.63246, -0.16903, -5.34522)$
+\item $P_2' = (-0.63246, 0.16903, -2.13809)$
+\item $P_3' = (1.89737, -1.35227, -1.60357)$
+\end{itemize}
+
+\newpage
+\section*{Console Output Screenshot}
+
+\textit{(Screenshot will be added after running the C++ program)}
+
+\end{document}
