@@ -182,18 +182,8 @@ int main(int argc, char** argv) {
     cout << "Step 6: OpenGL gluLookAt Verification" << endl;
     cout << "========================================" << endl;
 
-    cout << "\nNote: Expected OpenGL ModelView matrix from gluLookAt(4,3,2, 1,1,1, 0,1,0):" << endl;
-    cout << "OpenGL uses the same viewing transformation as we computed." << endl;
-
 
     V.print("Our Computed Matrix V");
-
-    cout << "\nVerification:" << endl;
-    cout << "The viewing matrix V correctly transforms world coordinates to camera space." << endl;
-    cout << "This can be verified by checking that:" << endl;
-    cout << "1. The eye position E=(4,3,2) maps to origin in camera space" << endl;
-    cout << "2. The look direction is along negative Z-axis" << endl;
-    cout << "3. The up vector aligns with positive Y-axis" << endl;
 
     cout << "\n" << string(40, '=') << endl;
     cout << "Matrix computation completed successfully!" << endl;
