@@ -17,9 +17,9 @@ view_matrix: src/view_matrix.cpp
 backface: src/backface.cpp
 	$(CXX) $(CXXFLAGS) -o backface src/backface.cpp
 
-# Custom camera program (Part B1)
-camera: src/main.cpp src/camera.cpp src/camera.h
-	$(CXX) $(CXXFLAGS) -o camera src/main.cpp src/camera.cpp $(LIBS)
+# Custom camera, painter, and zbuffer program (Parts B1, B2 & B3)
+camera: src/main.cpp src/camera.cpp src/camera.h src/painter.cpp src/painter.h src/zbuffer.cpp src/zbuffer.h
+	$(CXX) $(CXXFLAGS) -o camera src/main.cpp src/camera.cpp src/painter.cpp src/zbuffer.cpp $(LIBS)
 
 # Build all programs
 all: view_matrix backface camera

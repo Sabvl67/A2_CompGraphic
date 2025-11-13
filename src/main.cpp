@@ -1,13 +1,16 @@
 #ifdef __APPLE__
 #include <GLUT/glut.h>
 #else
-#include <GL/glut.h>
 #endif
 #include "camera.h"
+#include "painter.h"
+#include "zbuffer.h"
 #include <iostream>
 
-// Mode control: switch between different camera views
-int viewMode = 1; // 1=custom camera, 0=default OpenGL camera
+// Mode control: switch between different demos
+// 1=custom camera, 0=default camera, 2=painter correct, 3=painter fail, 4=zbuffer
+int viewMode = 1;
+bool firstRun = true; // Flag to print matrix on first run
 
 void drawCube() {
     // Draw a simple wireframe cube
@@ -30,28 +33,64 @@ void display() {
 
     if (viewMode == 1) {
         // B1: Custom camera using setCamera function
-        // Eye at (4,3,2), looking at (1,1,1), up vector (0,1,0)
-        setCamera(Vec3(4, 3, 2), Vec3(1, 1, 1), Vec3(0, 1, 0));
-    } else {
-        // Default OpenGL camera (for comparison - outputs/default.png)
-        std::cout << "\n========================================\n";
-        std::cout << "Default OpenGL Camera (gluLookAt)\n";
-        std::cout << "========================================\n";
-        std::cout << "Using: gluLookAt(4, 3, 2, 1, 1, 1, 0, 1, 0)\n";
-        std::cout << "This is the baseline for outputs/default.png\n";
-        std::cout << "========================================\n\n";
-
+        setCamera(Vec3(4, 3, 2), Vec3(1, 1, 1), Vec3(0, 1, 0), firstRun);
+        if (firstRun) firstRun = false;
+        glColor3f(1.0f, 1.0f, 1.0f);
+        drawCube();
+        drawColoredTriangle();
+    } else if (viewMode == 0) {
+        // Default OpenGL camera (for comparison)
         glMatrixMode(GL_MODELVIEW);
         glLoadIdentity();
-        gluLookAt(4, 3, 2,    // eye
-                  1, 1, 1,    // look at
-                  0, 1, 0);   // up
-    }
+        gluLookAt(4, 3, 2, 1, 1, 1, 0, 1, 0);
+        glColor3f(1.0f, 1.0f, 1.0f);
+        drawCube();
+        drawColoredTriangle();
+    } else if (viewMode == 2) {
+        // B2: Painter's algorithm - correct case
+        painterCorrectDemo();
+    } else if (viewMode == 3) {
+        // B2: Painter's algorithm - failure case
+        painterFailDemo();
+    } else if (viewMode == 4) {
+        // B3: Z-buffer demo (off-screen rendering)
+        static bool zbufferRendered = false;
+        if (!zbufferRendered) {
+            zbufferDemo();
+            zbufferRendered = true;
+            std::cout << "\n========================================\n";
+            std::cout << "Z-buffer rendering complete!\n";
+            std::cout << "========================================\n";
+            std::cout << "Files created:\n";
+            std::cout << "  - outputs/zbuffer_color.ppm\n";
+            std::cout << "  - outputs/zbuffer_depth.pgm\n\n";
+            std::cout << "Convert to PNG:\n";
+            std::cout << "  convert outputs/zbuffer_color.ppm outputs/zbuffer_color.png\n";
+            std::cout << "  convert outputs/zbuffer_depth.pgm outputs/zbuffer_depth.png\n";
+            std::cout << "========================================\n\n";
+        }
 
-    // Draw a simple scene
-    glColor3f(1.0f, 1.0f, 1.0f);
-    drawCube();
-    drawColoredTriangle();
+        // Display a message on screen
+        glMatrixMode(GL_PROJECTION);
+        glLoadIdentity();
+        glOrtho(0, 800, 0, 600, -1, 1);
+        glMatrixMode(GL_MODELVIEW);
+        glLoadIdentity();
+
+        // Draw a simple indicator that rendering is done
+        glColor3f(0.2f, 0.8f, 0.2f);
+        glBegin(GL_QUADS);
+        glVertex2f(200, 250);
+        glVertex2f(600, 250);
+        glVertex2f(600, 350);
+        glVertex2f(200, 350);
+        glEnd();
+
+        // Reset to standard perspective for other modes
+        glMatrixMode(GL_PROJECTION);
+        glLoadIdentity();
+        gluPerspective(45.0, 800.0/600.0, 0.1, 100.0);
+    }
 
     glutSwapBuffers();
 }
@@ -59,14 +98,41 @@ void display() {
 void keyboard(unsigned char key, int x, int y) {
     switch (key) {
         case '1':
-            viewMode = 1;  // Custom camera
-            std::cout << "Switched to custom setCamera()\n";
-            glutPostRedisplay();
+            if (viewMode != 1) {
+                viewMode = 1;
+                std::cout << "\n>>> Mode 1: Custom Camera (B1) <<<\n";
+                firstRun = true;
+                glutPostRedisplay();
+            }
             break;
         case '0':
-            viewMode = 0;  // Default gluLookAt
-            std::cout << "Switched to default gluLookAt()\n";
-            glutPostRedisplay();
+            if (viewMode != 0) {
+                viewMode = 0;
+                std::cout << "\n>>> Mode 0: Default Camera <<<\n";
+                glutPostRedisplay();
+            }
+            break;
+        case '2':
+            if (viewMode != 2) {
+                viewMode = 2;
+                std::cout << "\n>>> Mode 2: Painter's Algorithm - CORRECT (outputs/painter_correct.png) <<<\n";
+                glutPostRedisplay();
+            }
+            break;
+        case '3':
+            if (viewMode != 3) {
+                viewMode = 3;
+                std::cout << "\n>>> Mode 3: Painter's Algorithm - FAIL (outputs/painter_fail.png) <<<\n";
+                glutPostRedisplay();
+            }
+            break;
+        case '4':
+            if (viewMode != 4) {
+                viewMode = 4;
+                std::cout << "\n>>> Mode 4: Z-Buffer Demo (B3) <<<\n";
+                std::cout << "Generating zbuffer_color.ppm and zbuffer_depth.pgm...\n";
+                glutPostRedisplay();
+            }
             break;
         case 'q':
         case 'Q':
@@ -96,9 +162,12 @@ int main(int argc, char** argv) {
     glutKeyboardFunc(keyboard);
     glutReshapeFunc(reshape);
 
-    std::cout << "=== A2 Custom Camera Demo ===\n";
-    std::cout << "Press '1' for custom setCamera()\n";
-    std::cout << "Press '0' for default gluLookAt()\n";
+    std::cout << "=== A2 Demo Program ===\n";
+    std::cout << "Press '0' - Default camera\n";
+    std::cout << "Press '1' - Custom setCamera() (B1)\n";
+    std::cout << "Press '2' - Painter correct (B2)\n";
+    std::cout << "Press '3' - Painter fail (B2)\n";
+    std::cout << "Press '4' - Z-Buffer demo (B3)\n";
     std::cout << "Press 'Q' or ESC to quit\n\n";
 
     glutMainLoop();
