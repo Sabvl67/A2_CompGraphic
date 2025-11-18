@@ -1,14 +1,13 @@
 #ifdef __APPLE__
 #include <GLUT/glut.h>
 #else
+#include <GL/glut.h>
 #endif
 #include "camera.h"
 #include "painter.h"
 #include "zbuffer.h"
 #include <iostream>
 
-// Mode control: switch between different demos
-// 1=custom camera, 0=default camera, 2=painter correct, 3=painter fail, 4=zbuffer
 int viewMode = 1;
 bool firstRun = true; // Flag to print matrix on first run
 

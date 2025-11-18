@@ -10,7 +10,6 @@
 void renderPainter(std::vector<Triangle3D>& triangles, bool showDebug) {
     // PAINTER'S ALGORITHM IMPLEMENTATION
     // Step 1: Sort triangles by average z-depth (far to near)
-    // Note: More negative z = farther from camera in OpenGL coordinates
     std::sort(triangles.begin(), triangles.end(),
               [](const Triangle3D& a, const Triangle3D& b) {
                   return a.avgZ() < b.avgZ();  // Sort far to near (smaller z first)
@@ -71,7 +70,6 @@ void painterCorrectDemo() {
     std::vector<Triangle3D> triangles;
 
     // Blue triangle (farthest, z = -7)
-    // Bottom triangle in the stack
     triangles.push_back(Triangle3D(
         Vertex3D(-0.8f, -0.8f, -7.0f),
         Vertex3D(0.6f, -0.8f, -7.0f),
@@ -109,18 +107,6 @@ void painterFailDemo() {
     std::cout << "         no single sorting order is correct.\n";
     std::cout << "         This causes visible overpaint artifacts.\n";
     std::cout << "========================================\n\n";
-
-    // IMPORTANT COMMENT FOR DELIVERABLE:
-    // The Painter's Algorithm FAILS when polygons intersect because:
-    // 1. It sorts by average z-depth, assuming each polygon is entirely
-    //    in front of or behind other polygons.
-    // 2. When polygons intersect, parts of one polygon may be in front
-    //    while other parts are behind another polygon.
-    // 3. No single drawing order can correctly represent this relationship.
-    // 4. Result: Incorrect occlusion - you'll see artifacts where a polygon
-    //    that should be partially behind is drawn completely on top (or vice versa).
-    //
-    // Solution: Use Z-buffer algorithm (Part B3) which tests depth per-pixel.
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();

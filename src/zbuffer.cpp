@@ -5,9 +5,8 @@
 #include <iostream>
 #include <cstring>
 
-// Static buffers (256x256)
-static uint8_t Z[ZBUFFER_HEIGHT][ZBUFFER_WIDTH];       // Depth buffer (0=near, 255=far)
-static RGB Frame[ZBUFFER_HEIGHT][ZBUFFER_WIDTH];       // Color buffer
+static uint8_t Z[ZBUFFER_HEIGHT][ZBUFFER_WIDTH]; 
+static RGB Frame[ZBUFFER_HEIGHT][ZBUFFER_WIDTH];  
 
 void zbufferClear() {
     // Initialize depth buffer to 255 (farthest depth)
@@ -21,7 +20,6 @@ void zbufferClear() {
 }
 
 // Helper: Compute barycentric coordinates
-// Returns true if point (px, py) is inside triangle, and sets weights
 bool barycentric(int px, int py, int x0, int y0, int x1, int y1, int x2, int y2,
                 float& w0, float& w1, float& w2) {
     // Compute edge functions
@@ -36,7 +34,6 @@ bool barycentric(int px, int py, int x0, int y0, int x1, int y1, int x2, int y2,
     return (w0 >= 0 && w1 >= 0 && w2 >= 0);
 }
 
-// Helper: Clamp value to range [min, max]
 inline int clamp(int val, int min, int max) {
     if (val < min) return min;
     if (val > max) return max;
@@ -62,7 +59,6 @@ void zbufferDrawTriangle(int x0, int y0, float z0, RGB color0,
                 // Interpolate depth using barycentric weights
                 float z_interp = w0 * z0 + w1 * z1 + w2 * z2;
 
-                // Convert interpolated z to 0-255 range
                 // Assuming z is in range [0, 1] where 0=near, 1=far
                 // We store as uint8: 0=near, 255=far
                 uint8_t z_quantized = (uint8_t)(z_interp * 255.0f);
@@ -120,7 +116,7 @@ void zbufferWritePGMDepth(const char* filename) {
     // Convert so near=white (255), far=black (0) for better visualization
     for (int y = 0; y < ZBUFFER_HEIGHT; y++) {
         for (int x = 0; x < ZBUFFER_WIDTH; x++) {
-            uint8_t depth_vis = 255 - Z[y][x];  // Invert: near is brighter
+            uint8_t depth_vis = 255 - Z[y][x];
             file.put(depth_vis);
         }
     }
@@ -140,9 +136,6 @@ void zbufferDemo() {
 
     // Clear buffers
     zbufferClear();
-
-    // Define 3 overlapping triangles at different depths
-    // Similar to the reference image layout
 
     // Triangle 1: Red (middle depth, z=0.5)
     // Top triangle
@@ -169,13 +162,11 @@ void zbufferDemo() {
     );
 
     std::cout << "Rendering complete!\n";
-    std::cout << "Writing output files...\n\n";
 
     // Write output files
     zbufferWritePPMColor("outputs/zbuffer_color.ppm");
     zbufferWritePGMDepth("outputs/zbuffer_depth.pgm");
 
-    std::cout << "\nNOTE: PPM/PGM files can be viewed with image viewers\n";
     std::cout << "      or converted to PNG using ImageMagick:\n";
     std::cout << "      convert zbuffer_color.ppm zbuffer_color.png\n";
     std::cout << "      convert zbuffer_depth.pgm zbuffer_depth.png\n";

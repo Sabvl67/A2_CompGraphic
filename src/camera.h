@@ -42,8 +42,6 @@ struct Vec3 {
 };
 
 // Set custom camera using eye position, look-at point, and up vector
-// Computes r, u, l vectors and constructs 4x4 ModelView matrix
-// printDebug: if true, prints the matrix to console
 void setCamera(Vec3 eye, Vec3 look, Vec3 up, bool printDebug = false);
 
 #endif
